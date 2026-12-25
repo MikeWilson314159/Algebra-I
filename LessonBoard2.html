@@ -1,0 +1,128 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Lesson Board</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#192f37;font:16px system-ui;--ink:#144b46}nav,header,.row,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{background:white;padding:16px 4%;border-bottom:1px solid #ddd}strong{font: bold 24px Georgia;margin-right:auto}strong:before{content:'▥';color:var(--ink);margin-right:9px}button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #ccd6d2;border-radius:9px;padding:10px;max-width:100%}button,select{cursor:pointer;font-weight:600}button:hover{box-shadow:0 0 0 2px #82bcb3}.primary,article{background:var(--ink);color:white}main{width:92%;margin:2vw auto}header{justify-content:space-between}h1{font: bold clamp(32px,4vw,74px) Georgia;margin:6px 0;overflow-wrap:anywhere}time{font-weight:600;font-size:clamp(18px,2vw,44px)}article,section{border-radius:20px;padding:clamp(22px,2.3vw,56px);margin-top:1.5vw}article{background-image:radial-gradient(#ffffff14 1px,transparent 1px);background-size:17px 17px}h2{margin:0 0 12px;font-size:clamp(16px,1.35vw,30px);letter-spacing:.09em;text-transform:uppercase}article h2{color:#ffe394}p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:clamp(21px,1.85vw,46px);line-height:1.4}article p{font:clamp(30px,3.1vw,76px)/1.2 Georgia}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:1.5vw}section{background:white;border:1px solid #dedfd8}section:first-child{background:#e0eee8}section:last-child{background:#ffedbe}small,a{display:block;margin-top:14px;color:inherit;font-weight:650;font-size:1.1rem;overflow-wrap:anywhere}footer{margin-top:24px;color:#49605e;font-size:14px}dialog{width:min(640px,96vw);border:none;border-radius:18px;color:inherit;padding:26px}dialog::backdrop{background:#102c36aa}label{display:block;margin:13px 0;font-weight:600}label>*{display:block;width:100%;font-weight:400;margin-top:4px}textarea{resize:vertical}form .row{position:sticky;bottom:0;background:white;padding:8px 0}#exit{display:none;position:fixed;right:10px;bottom:10px;opacity:.65}.show nav,.show footer{display:none}.show #exit{display:block}.show p{font-size:clamp(25px,2.3vw,62px)}.show article p{font-size:clamp(34px,3.7vw,90px)}@media print{nav,footer,#exit{display:none!important}article,article h2{color:black}}
+nav{gap:7px}nav button,nav select{font-size:14px}nav select{max-width:200px}#week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin:20px 0}#week button{text-align:left;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}#week button.current{background:var(--ink);color:white}#clock{font:bold clamp(36px,5vw,88px) monospace;color:var(--ink)}#timer{background:#fff;border-radius:16px;padding:9px 16px;margin:14px 0}#timer[hidden],#week:empty{display:none}.show #week,.show #cloud,.show #banner{display:none}#mins{width:83px}#week b{display:block;font-size:19px;margin-bottom:10px}dialog{max-height:92vh}#banner{padding:10px 4%;background:#ffedbe}#unitLink{font-size:16px}#cloud{padding:0 4%;background:white;display:flex;flex-wrap:wrap;align-items:center;gap:12px}#cloud:empty{display:none}body.show #cloud{display:none}@media print{#timer,#week,#cloud,#banner{display:none}}
+</style>
+<nav><strong>Lesson Board <sup style="font:12px system-ui">02</sup></strong><select id=course aria-label=Course></select><button id=add>+ Course</button><button id=plan>Week</button><button id=tick>Timer</button><button id=edit class=primary>Edit lesson</button><button id=email>Absence email</button><button id=present>⛶ Present</button></nav>
+<div id=cloud></div><div id=banner hidden></div><main><header><div><time></time><h1></h1></div><footer><button id=prev aria-label="Previous day">‹</button><input type=date id=day aria-label="Lesson date"><button id=next aria-label="Next day">›</button><button id=today>Today</button></footer></header>
+<div id=week></div><div id=timer class=row hidden><output id=clock>05:00</output><input id=mins type=number min=1 max=180 value=5 aria-label="Minutes"> min<button id=go class=primary>Start</button><button id=reset>Reset</button><button id=hide>Close</button></div><div id=board></div><footer><span id=status style="margin-right:auto"></span><button id=backup>Export backup</button><button id=restore>Restore backup</button><input hidden type=file accept=".json" id=file></footer></main><button id=exit>Exit presentation</button>
+<dialog id=editor><form id=lesson><h2 id=when></h2>
+<label>Course name or period<input required name=title></label><label>Teacher / email signature<input name=teacher></label>
+<label>Board color<select name=color><option value="#144b46">Evergreen</option><option value="#21395a">Midnight blue</option><option value="#593557">Plum</option></select></label>
+<label>Objective heading for this course<input name=heading required></label>
+<label>Published Algebra folder URL (optional)<input name=base type=url pattern="https?://.+" placeholder="https://school.org/algebra/"></label>
+<hr><label>Algebra I unit (optional)<select name=unit><option value="">No unit</option></select></label><label>Lesson title<input name=topic></label><label>Learning objective<textarea name=goal rows=2></textarea></label><details><summary>Generate a learning objective</summary><label>Action<select id=verb><option>Solve</option><option>Explain</option><option>Compare</option><option>Identify</option><option>Graph</option><option>Analyze</option><option>Write</option><option>Demonstrate</option><option>Evaluate</option><option>Model</option></select></label><label>Skill or topic<input id=skill placeholder="two-step equations"></label><label>Evidence of learning<input id=proof placeholder="check each solution by substitution"></label><button type=button id=generate>Insert objective</button></details><label>Opener / do now<textarea name=start></textarea></label><label>Class notes and activities<textarea name=notes rows=4></textarea></label><label>Assignment<textarea name=work></textarea></label><label>Due date<input name=due type=date></label><label>Resource or assignment link<input name=url type=url pattern="https?://.+" placeholder="https://…"></label>
+<div class=row><button class=primary>Save lesson</button><button type=button onclick="this.closest('dialog').close()">Cancel</button><button type=button id=reuse>Use previous lesson</button></div></form></dialog>
+<dialog id=mail><h2>What you missed</h2><label>From<input type=date id=from></label><label>Through<input type=date id=through></label><button id=rebuild>Regenerate from dates</button><small id=count></small><label>Student name (optional)<input id=student autocomplete=off></label><label>Subject<input id=subj></label><label>Message<textarea id=message rows=15></textarea></label><div class=row><button class=primary id=compose>Open email app</button><button id=copy>Copy message</button><button onclick="this.closest('dialog').close()">Close</button></div><small id=feedback></small></dialog>
+<script>
+const $=s=>document.querySelector(s),day=$('#day'),course=$('#course'),form=$('#lesson'),field=k=>form.elements.namedItem(k), remote=typeof google!=='undefined'&&!!google.script?.run,key='lesson-board-v2',iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=()=>iso(new Date()),fmt=s=>new Date(s+'T12:00').toLocaleDateString('en-US',{dateStyle:'full'}),blank=()=>({title:'',heading:'SWBAT · Students will be able to…',color:'#144b46',teacher:'',days:{}})
+day.value=today()
+let data={i:0,list:[{...blank(),title:'Algebra I',days:{[day.value]:{topic:'Two-step equations',goal:'Solve a two-step equation and check the solution by substitution.',start:'Solve 3x + 5 = 20.\nWhich operation will you undo first?',notes:'1. Undo addition or subtraction.\n2. Undo multiplication or division.\n3. Check your answer.',work:'Solve and check each equation.\n2x + 7 = 19\n4x − 3 = 17',sample:true}}}]},ok=true
+if(!remote)try{data=JSON.parse(localStorage.getItem(key))||data}catch{ok=false}
+const current=()=>data.list[data.i], lesson=()=>current().days[day.value]||{}, valid=u=>/^https?:\/\//.test(u)
+function save(){if(remote){render();sync();return}try{localStorage.setItem(key,JSON.stringify(data));ok=true}catch{ok=false}render()}
+function node(parent,tag,value=''){let el=document.createElement(tag);el.textContent=value;parent.append(el);return el}
+function render(){
+if(!day.value)day.value=today()
+let c=current(),l=lesson(),b=$('#board');b.replaceChildren();course.replaceChildren();data.list.forEach(x=>course.add(new Option(x.title)));course.selectedIndex=data.i
+document.body.style.setProperty('--ink',c.color);$('time').textContent=fmt(day.value);$('h1').textContent=[c.title,l.topic].filter(Boolean).join(' · ')
+function card(parent,tag,title,body){let e=node(parent,tag);node(e,'h2',title);node(e,'p',body);return e}
+if(l.unit&&units[l.unit-1]){let a=node(b,'a','Unit '+l.unit+' · '+units[l.unit-1]+' ↗');a.target='_blank';a.rel='noopener';a.href=unitURL(c,l)||('unit'+Number(l.unit)+'.html');if(remote&&!unitURL(c,l)){a.removeAttribute('href');a.textContent=a.textContent.replace(' ↗','')}}
+if(l.goal)card(b,'article',c.heading,l.goal)
+let grid=node(b,'div');grid.id='cards'
+if(l.start)card(grid,'section','Opener',l.start)
+if(l.notes)card(grid,'section','Class notes',l.notes)
+if(l.work||l.due||l.url){let a=card(grid,'section','Assignment',l.work);if(l.due)node(a,'small','Due '+fmt(l.due));if(valid(l.url))node(a,'a','Open resource ↗').href=l.url}
+let empty=!l.goal&&!grid.childElementCount
+if(empty)card(b,'article','No lesson planned','Choose Edit lesson to plan this day.')
+$('#email').disabled=false;drawWeek();$('#status').textContent=(!ok?'Storage unavailable • Export before closing':l.sample?'Sample lesson • Select Edit lesson to personalize':remote?'Google Sheets':'Local browser')+' · '+Object.keys(c.days).length+' lesson(s)'
+}
+course.onchange=()=>{data.i=course.selectedIndex;save()}
+day.onchange=render
+for(let [id,n] of [['prev',-1],['next',1],['today',0]])$('#'+id).onclick=()=>{let d=new Date(day.value+'T12:00');d.setDate(d.getDate()+n);day.value=n?iso(d):today();render()}
+let adding
+const keys=['unit','topic','goal','start','notes','work','due','url']
+function fill(l){keys.forEach(k=>field(k).value=l[k]||'')}
+function edit(add){adding=add;let c=add?blank():current();for(let k of ['title','teacher','heading','color','base'])field(k).value=c[k]||"";$("#skill").value=$("#proof").value="";fill(add?{}:lesson());$('#reuse').hidden=add;$('#when').textContent=fmt(day.value);$('#editor').showModal();$('#editor').scrollTop=0}
+$('#add').onclick=()=>edit(true);$('#edit').onclick=()=>edit(false)
+$('#reuse').onclick=()=>{let d=Object.keys(current().days).filter(d=>d<day.value).sort().pop();if(!d)return alert('No earlier lesson in this course.');if(confirm('Replace lesson fields with '+fmt(d)+' and clear the due date?'))fill({...current().days[d],due:''})}
+form.onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(form));if(!x.title.trim()||!x.heading.trim())return alert('Enter a course and heading.');if(adding)data.i=data.list.push(blank())-1;let c=current();for(let k of ['title','teacher','heading','color','base'])c[k]=x[k].trim();c.days[day.value]=Object.fromEntries(keys.map(k=>[k,x[k].trim()]));save();$('#editor').close()}
+const msg=$('#message'),student=$('#student'),subject=$('#subj')
+let greeting
+student.oninput=()=>{let g=student.value.trim()?'Hi '+student.value.trim()+',':'Hi,';if(msg.value.startsWith(greeting))msg.value=g+msg.value.slice(greeting.length);greeting=g}
+$('#compose').onclick=()=>location.href='mailto:?subject='+encodeURIComponent(subject.value)+'&body='+encodeURIComponent(msg.value)
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg.value);$('#feedback').textContent='Message copied.'}catch{msg.select();$('#feedback').textContent='Press Ctrl+C or Command+C to copy.'}}
+$('#present').onclick=()=>{document.body.classList.add('show');document.documentElement.requestFullscreen?.().catch(()=>{});scrollTo(0,0)}
+$('#exit').onclick=()=>{document.body.classList.remove('show');if(document.fullscreenElement)document.exitFullscreen()}
+document.onfullscreenchange=()=>{if(!document.fullscreenElement)document.body.classList.remove('show')}
+$('#backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='Lessons-'+today()+'.json';a.click()}
+$('#restore').onclick=()=>$('#file').click()
+$('#file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.list[x.i]||!x.list.every(c=>typeof c.title==='string'&&typeof c.heading==='string'&&Object.values(c.days).every(l=>l&&Object.values(l).every(v=>['boolean','string'].includes(typeof v)))))throw Error();if(confirm('Replace all current courses and lessons with this backup?')){data=x;save()}}catch{alert('Choose a Lesson Board backup.')}e.target.value=''}
+const units=["Foundations of Algebra","Solving Linear Equations","Ratios, Proportions and Percentages","Linear Inequalities","Introduction to Functions","Graphing Linear Equations","Writing Linear Equations","Systems of Linear Equations and Inequalities","Exponents and Scientific Notation","Polynomials","Factoring Polynomials","Radicals and Real Numbers","Quadratic Functions","Solving Quadratic Equations","Exponential Functions","Sequences and Patterns","Statistics and Data Analysis","Mathematical Modeling and Word Problems","Additional or Advanced Algebra I Topics"];
+units.forEach((u,i)=>field('unit').add(new Option((i+1)+' · '+u+(i>1?' (planned)':''),i+1)))
+function unitURL(c,l){return l.unit&&units[l.unit-1]&&valid(c.base)?c.base.replace(/\/+$/,'')+'/unit'+Number(l.unit)+'.html':''}
+$('#generate').onclick=()=>{
+let skill=$('#skill').value.trim()||field('topic').value.trim()||units[field('unit').value-1]
+if(!skill)return $('#skill').focus()
+let proof=$('#proof').value.trim()
+if(!field('goal').value||confirm('Replace the current objective?'))field('goal').value=$('#verb').value+' '+skill.replace(/[.!]+$/,'')+(proof?' and '+proof.replace(/[.!]+$/,''):'')+'.'
+}
+let planning=false
+function move(s,n){let d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)}
+$('#plan').onclick=()=>{planning=!planning;drawWeek()}
+function drawWeek(){
+let w=$('#week');w.replaceChildren();$('#plan').textContent=planning?'Close week':'Week'
+if(!planning)return
+let start=move(day.value,-((new Date(day.value+'T12:00').getDay()+6)%7))
+for(let i=0;i<7;i++){
+let date=move(start,i),l=current().days[date],b=node(w,'button')
+node(b,'b',new Date(date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))
+b.append(l?[l.topic||l.goal||'Lesson',l.work&&'Assignment · '+l.work,l.due&&'Due '+l.due].filter(Boolean).join('\n'):'+ Plan lesson')
+if(date===day.value)b.className='current'
+b.onclick=()=>{day.value=date;render();edit(false)}
+}
+for(let n of [-7,7])node(w,'button',n<0?'← Previous week':'Next week →').onclick=()=>{day.value=move(day.value,n);render()}
+}
+let left=300000,end=0
+function paint(){if(end)left=Math.max(0,end-Date.now());let s=Math.ceil(left/1000)
+$('#clock').textContent=s?String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):'Time’s up!'
+if(!left)end=0
+$('#go').textContent=end?'Pause':left?'Start':'Restart';$('#mins').disabled=!!end}
+function reset(){end=0;let m=$('#mins');m.value=Math.min(180,Math.max(1,Math.round(+m.value||5)));left=m.value*60000;paint()}
+$('#mins').onchange=$('#reset').onclick=reset
+$('#go').onclick=()=>{paint();if(!left)reset();end=end?0:Date.now()+left;paint()}
+setInterval(()=>{if(end)paint()},250)
+$('#tick').onclick=()=>$('#timer').hidden=false
+$('#hide').onclick=()=>{reset();$('#timer').hidden=true}
+function summary(c,l){return [l.topic,l.unit&&units[l.unit-1]&&'Unit '+l.unit+' · '+units[l.unit-1],unitURL(c,l),l.goal&&c.heading+'\n'+l.goal,l.start&&'Opener\n'+l.start,l.notes&&'Class notes\n'+l.notes,l.work&&'Assignment\n'+l.work,l.due&&'Due '+fmt(l.due),l.url].filter(Boolean).join('\n\n')}
+function rebuild(){
+let a=$('#from').value,b=$('#through').value,c=current(),dates=Object.keys(c.days).sort().filter(d=>d>=a&&d<=b&&summary(c,c.days[d]))
+let range=a===b?a:a+' to '+b
+greeting='Hi'+(student.value.trim()?' '+student.value.trim():'')+','
+subject.value=c.title+' — What you missed · '+range
+msg.value=dates.length?[greeting,'Here’s what we covered in '+c.title+'.',...dates.map(d=>fmt(d)+'\n'+summary(c,c.days[d])),'Please let me know if you have questions.',c.teacher].filter(Boolean).join('\n\n'):''
+$('#count').textContent=dates.length?dates.length+' saved lesson(s) included. Unplanned dates omitted.':'No lessons found. Select a date range with saved lessons.'
+$('#compose').disabled=$('#copy').disabled=!dates.length
+$('#feedback').textContent=msg.value.length>1200?'For long emails, copy the message into your email app.':'Add the recipient in your email app before sending.'
+}
+$('#email').onclick=()=>{student.value='';$('#from').value=$('#through').value=day.value;rebuild();$('#mail').showModal()}
+$('#rebuild').onclick=rebuild
+for(let id of ['from','through'])$('#'+id).onchange=()=>{$('#count').textContent='Regenerate to apply the new dates and replace the message.';$('#compose').disabled=$('#copy').disabled=true}
+let rev=0,busy=false,broken=false
+function banner(t){$('#banner').hidden=!t;$('#banner').textContent=t}
+function lock(v){busy=v;for(let el of document.querySelectorAll('#course,#edit,#add,#restore,#draft'))el.disabled=v}
+function fail(err){broken=true;lock(true);banner('Google Sheets unavailable or changed. Export any unsaved edits before reloading. '+err.message)}
+function sync(){if(broken||busy)return;lock(true);banner('Saving…');google.script.run.withFailureHandler(fail).withSuccessHandler(n=>{rev=n;lock(false);banner('Saved to Google Sheets')}).saveBoard(JSON.stringify(data),rev)}
+window.onbeforeunload=e=>{if(remote&&(busy||broken)){e.preventDefault();e.returnValue=true}}
+if(remote){
+let bar=$('#cloud'),choose=node(bar,'button','Connect Classroom'),sel=node(bar,'select'),draft=node(bar,'button','Create assignment draft')
+draft.id='draft';sel.hidden=draft.hidden=true
+choose.onclick=()=>{choose.disabled=true;google.script.run.withFailureHandler(e=>{choose.disabled=false;banner(e.message)}).withSuccessHandler(rows=>{choose.disabled=false;sel.replaceChildren();rows.forEach(r=>sel.add(new Option(r.name,r.id)));sel.hidden=draft.hidden=!rows.length;banner(rows.length?'Choose the destination class before drafting.':'No active classes found.')}).classes()}
+draft.onclick=()=>{let l=lesson(),c=current();if(!l.work)return alert('Save an assignment first.');if(!confirm('Create a draft in '+sel.selectedOptions[0].text+' for '+day.value+'?'))return
+draft.disabled=true;google.script.run.withFailureHandler(e=>{draft.disabled=false;banner(e.message)}).withSuccessHandler(()=>{draft.disabled=false;banner('Draft created. Review it and set the Classroom deadline before assigning.')}).makeDraft(sel.value,l.topic||c.title+' · '+day.value,summary(c,l))}
+lock(true);banner('Loading from Google Sheets…')
+google.script.run.withFailureHandler(fail).withSuccessHandler(r=>{rev=r.rev;if(r.body)data=JSON.parse(r.body);lock(false);render();banner(r.body?'Loaded from Google Sheets':'Sample board · Save a lesson or restore your backup to get started.')}).loadBoard()
+}
+render()
+
+</script></html>
